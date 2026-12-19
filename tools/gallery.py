@@ -12,6 +12,7 @@ import string
 import subprocess
 import sys
 import time
+import xml.etree.ElementTree as ElementTree
 from pathlib import Path
 
 import yaml
@@ -89,7 +90,7 @@ def problems(name, validator):
     for step in app["after"]:
         if "open" in step and step["open"] not in services:
             out.append(f"after: there is no service {step['open']}")
-    return out + page_problems(name, app)
+    return out + page_problems(name, app) + logo_problems(name)
 
 
 def page_problems(name, app):
@@ -117,6 +118,40 @@ def page_problems(name, app):
         shapes.append((len(re.findall(r"^## ", bare, re.M)), text.count("```"), len(re.findall(r"^- ", bare, re.M)), links))
     if len(shapes) == 2 and shapes[0] != shapes[1]:
         out.append("README.md and README.nl.md differ in titles, lists, examples or links")
+    return out
+
+
+# An SVG can hold scripts, links and styles that fetch things. A logo needs only shapes and colours.
+SHAPES = {"svg", "title", "g", "path", "circle", "ellipse", "rect", "polygon", "defs", "linearGradient", "radialGradient", "stop"}
+LOOKS = {"role", "viewBox", "width", "height", "id", "d", "cx", "cy", "r", "rx", "ry", "x", "y", "x1", "y1", "x2", "y2", "points",
+         "fill", "fill-rule", "clip-rule", "fill-opacity", "opacity", "stroke", "stroke-width", "stroke-linecap",
+         "stroke-linejoin", "transform", "offset", "stop-color", "stop-opacity", "gradientUnits", "gradientTransform"}
+
+
+def logo_problems(name):
+    path = APPS / name / "logo.svg"
+    if not path.exists():
+        return []  # The portal shows the first letters of the app instead.
+    text = path.read_text()
+    if len(text) > 20_000:
+        return ["logo.svg: at most 20 kB"]
+    if "<!" in text or "<?" in text:
+        return ["logo.svg: no comments, document types or entities"]
+    try:
+        root = ElementTree.fromstring(text)
+    except ElementTree.ParseError as error:
+        return [f"logo.svg: {error}"]
+    out = []
+    box = (root.get("viewBox") or "").split()
+    if len(box) != 4 or box[2] != box[3]:
+        out.append("logo.svg: the viewBox must be square")
+    for element in root.iter():
+        space, _, tag = element.tag.rpartition("}")
+        if space != "{http://www.w3.org/2000/svg" or tag not in SHAPES:
+            out.append(f"logo.svg: <{tag}> is not allowed")
+        for key, value in element.attrib.items():
+            if key not in LOOKS or ("url(" in value.lower() and not re.fullmatch(r"url\(#[\w-]+\)", value)):
+                out.append(f"logo.svg: {key} is not allowed on <{tag}>")
     return out
 
 

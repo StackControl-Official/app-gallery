@@ -13,6 +13,7 @@ versions up to date.
 | `apps/<app>/compose.yaml` | What runs: images, variables, kept folders. One service is one app; several services arrive as a group |
 | `apps/<app>/app.yaml` | What StackControl shows and asks: name, sizes, who can reach it, the setup questions, what to do afterwards |
 | `apps/<app>/README.md` and `README.nl.md` | The page about the app, for people: when to choose it, how to use it, what to watch out for. GitHub shows it too |
+| `apps/<app>/logo.svg` | The logo, if its maker lets us use it. Without one the portal shows the first letters |
 
 `schema/app.schema.json` describes `app.yaml`. Editors with YAML support use it for completion and errors.
 
@@ -58,6 +59,25 @@ Use titles with `##`, paragraphs, lists, bold, italic, code and links to `https:
 tables: a picture from elsewhere tells its server who looked, and HTML in a list that updates itself could run something
 in the portal. The portal must hold to the same rules, not trust this check. Both languages have the same titles, lists
 and links.
+
+## Logos
+
+A logo is a square `logo.svg` with shapes and colours only. The check refuses scripts, links, styles and text, and the
+portal shows it as a picture, never as part of its own page.
+
+**Being able to download a logo does not mean we may show it.** Add one only when its maker's rules allow a hosting
+service to show it, or when they said yes in writing; link that answer in the pull request. As read on 19 December 2026:
+
+| App | Logo here | What the maker says |
+|---|---|---|
+| WordPress | Yes | Services may use the name and logo to [refer to and explain what they offer](https://wordpressfoundation.org/trademark-policy) |
+| PostgreSQL | No, ask first | Using the name for facts is fine; other uses, such as the elephant, [need approval](https://www.postgresql.org/about/policies/trademarks/) |
+| MariaDB | No, ask first | Only [its own versions of the logo](https://mariadb.com/about-us/logos/), unchanged, and ask for clearance outside Finland |
+| MongoDB | No, ask first | [Not for a database service from somebody else](https://www.mongodb.com/legal/trademark-usage-guidelines) |
+| Redis | No, needs an agreement | A hosted service that gives customers Redis itself may use [neither the logo nor the name](https://redis.io/legal/trademark-policy/) without one, except as "Redis compatible" |
+
+The names and logos belong to their makers. StackControl is not part of them and they do not endorse it. The WordPress
+file comes from [Simple Icons](https://simpleicons.org) (CC0).
 
 ## Versions
 
