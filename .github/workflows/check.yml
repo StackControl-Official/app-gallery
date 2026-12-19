@@ -50,6 +50,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
+      actions: write
       contents: write
       pull-requests: write
     steps:
@@ -61,3 +62,9 @@ jobs:
         run: |
           curl -fsS -X PUT -H "Authorization: Bearer $TOKEN" "$URL" \
             -d "{\"merge_method\":\"squash\",\"sha\":\"$SHA\"}"
+      - name: Sign and release the new list
+        env:
+          URL: ${{ github.api_url }}/repos/${{ github.repository }}/actions/workflows/release.yml/dispatches
+          TOKEN: ${{ github.token }}
+        run: |
+          curl -fsS -X POST -H "Authorization: Bearer $TOKEN" "$URL" -d '{"ref":"main"}'
