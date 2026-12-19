@@ -1,0 +1,13 @@
+services:
+  cache:
+    image: redis:8.12.1@sha256:0bcd6f821eb9c2f05eb90b2442f3dde12785a76d006f57b1c524a2ced486ff96
+    environment:
+      CACHE_PASSWORD: ${CACHE_PASSWORD}
+      CACHE_WHEN_FULL: ${CACHE_WHEN_FULL}
+    # 200 MB of the 256 MB in app.yaml. Change them together.
+    # The settings go in through standard input, so the password is not in the process list.
+    command:
+      - sh
+      - -c
+      - |
+        printf 'requirepass "%s"\nmaxmemory 200mb\nmaxmemory-policy %s\nsave ""\n' "$$CACHE_PASSWORD" "$$CACHE_WHEN_FULL" | exec redis-server -

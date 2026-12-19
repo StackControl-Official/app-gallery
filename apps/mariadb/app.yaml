@@ -1,0 +1,46 @@
+# yaml-language-server: $schema=../../schema/app.schema.json
+format: 1
+name: MariaDB
+category: database
+text: { en: Database, nl: Database }
+about:
+  en: "Stores the data of websites and programs made for MySQL or MariaDB, such as many web shops and older sites."
+  nl: "Bewaart de gegevens van websites en programma’s die voor MySQL of MariaDB zijn gemaakt, zoals veel webwinkels en oudere sites."
+licence: GPL-2.0-only
+source: https://mariadb.org
+services:
+  db:
+    memory: 1024
+    reach: project
+    keep: { data: 20 }
+    check: { tcp: 3306 }
+setup:
+  - id: DB_NAME
+    kind: text
+    level: details
+    default: app
+    pattern: "^[a-z][a-z0-9_]{0,62}$"
+    later: first-start
+    label: { en: Name of the database, nl: Naam van de database }
+    help:
+      en: Small letters, digits and underscores.
+      nl: Kleine letters, cijfers en underscores.
+  - id: DB_USER
+    kind: text
+    level: details
+    default: app
+    pattern: "^[a-z][a-z0-9_]{0,30}$"
+    later: first-start
+    label: { en: User name, nl: Gebruikersnaam }
+  - id: DB_PASSWORD
+    kind: secret
+    generate: 32
+    share: true
+    later: first-start
+    label: { en: Password, nl: Wachtwoord }
+    help:
+      en: Other apps need it to use this database.
+      nl: Andere apps hebben dit nodig om deze database te gebruiken.
+after:
+  - en: In another app, use this address and port 3306. For the password, add a secret there and choose the one of this app.
+    nl: Gebruik in een andere app dit adres en poort 3306. Voeg daar voor het wachtwoord een geheim toe en kies dat van deze app.

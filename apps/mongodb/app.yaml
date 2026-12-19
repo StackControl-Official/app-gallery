@@ -1,0 +1,41 @@
+# yaml-language-server: $schema=../../schema/app.schema.json
+format: 1
+name: MongoDB
+category: database
+text: { en: Database for documents, nl: Database voor documenten }
+about:
+  en: "Stores documents that do not all have the same fields. Choose it when a program asks for MongoDB."
+  nl: "Bewaart documenten die niet allemaal dezelfde velden hebben. Kies deze als een programma om MongoDB vraagt."
+licence: SSPL-1.0
+notice:
+  en: MongoDB has the SSPL licence. Offering MongoDB itself to others as a service can oblige you to publish the source code of your whole service. Get legal advice before you offer it.
+  nl: MongoDB heeft de SSPL-licentie. Bied je MongoDB zelf als dienst aan anderen aan, dan kan dat je verplichten de broncode van je hele dienst te publiceren. Vraag juridisch advies voordat je het aanbiedt.
+source: https://www.mongodb.com
+# MongoDB 5 and later do not start on a processor without AVX.
+needs: [avx]
+services:
+  db:
+    memory: 1024
+    reach: project
+    keep: { data: 20, config: 1 }
+    check: { tcp: 27017 }
+setup:
+  - id: DB_USER
+    kind: text
+    level: details
+    default: app
+    pattern: "^[a-z][a-z0-9_]{0,30}$"
+    later: first-start
+    label: { en: User name, nl: Gebruikersnaam }
+  - id: DB_PASSWORD
+    kind: secret
+    generate: 32
+    share: true
+    later: first-start
+    label: { en: Password, nl: Wachtwoord }
+    help:
+      en: Other apps need it to use this database.
+      nl: Andere apps hebben dit nodig om deze database te gebruiken.
+after:
+  - en: In another app, use this address and port 27017. For the password, add a secret there and choose the one of this app.
+    nl: Gebruik in een andere app dit adres en poort 27017. Voeg daar voor het wachtwoord een geheim toe en kies dat van deze app.

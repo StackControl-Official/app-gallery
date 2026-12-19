@@ -1,0 +1,42 @@
+# yaml-language-server: $schema=../../schema/app.schema.json
+format: 1
+name: Redis
+category: cache
+text: { en: Fast memory for other apps, nl: Snel geheugen voor andere apps }
+about:
+  en: "Makes a website or program faster by remembering answers for a while. Use it only for what can be made again."
+  nl: "Maakt een website of programma sneller door antwoorden even te onthouden. Gebruik het alleen voor wat opnieuw gemaakt kan worden."
+licence: RSALv2 OR SSPL-1.0 OR AGPL-3.0-only
+source: https://redis.io
+services:
+  cache:
+    memory: 256
+    reach: project
+    keep: {}
+    check: { tcp: 6379 }
+setup:
+  - id: CACHE_PASSWORD
+    kind: secret
+    generate: 32
+    share: true
+    later: restart
+    label: { en: Password, nl: Wachtwoord }
+    help:
+      en: Other apps need it to use this cache.
+      nl: Andere apps hebben dit nodig om deze cache te gebruiken.
+  - id: CACHE_WHEN_FULL
+    kind: choice
+    level: details
+    default: allkeys-lru
+    later: restart
+    label: { en: When it is full, nl: Als het vol is }
+    options:
+      - value: allkeys-lru
+        label: { en: Throw away what was used longest ago, nl: Gooi weg wat het langst niet is gebruikt }
+      - value: noeviction
+        label: { en: Refuse new data, nl: Weiger nieuwe gegevens }
+after:
+  - en: In another app, use this address and port 6379. For the password, add a secret there and choose the one of this app.
+    nl: Gebruik in een andere app dit adres en poort 6379. Voeg daar voor het wachtwoord een geheim toe en kies dat van deze app.
+  - en: It keeps nothing when it starts again. Use it for what can be made again.
+    nl: Na een herstart is alles weg. Gebruik het voor wat opnieuw gemaakt kan worden.

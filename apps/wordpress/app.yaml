@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=../../schema/app.schema.json
+format: 1
+name: WordPress
+category: website
+text: { en: A website you edit in the browser, nl: Een website die je in de browser bewerkt }
+about:
+  en: "A website or blog that you write and change in the browser, without programming. It comes with its own database."
+  nl: "Een website of blog die je in de browser schrijft en aanpast, zonder te programmeren. De eigen database zit erbij."
+licence: GPL-2.0-or-later
+source: https://wordpress.org
+services:
+  web:
+    memory: 512
+    reach: internet
+    keep: { site: 10 }
+    check: { http: 80, path: /wp-admin/install.php }
+  db:
+    memory: 1024
+    reach: group
+    keep: { data: 20 }
+    check: { tcp: 3306 }
+setup:
+  - id: DB_PASSWORD
+    kind: secret
+    generate: 32
+    level: details
+    later: first-start
+    label: { en: Password between the site and its database, nl: Wachtwoord tussen de site en de database }
+after:
+  - en: Open the site and finish the installation right away. Until you do, anybody who finds the address can do it.
+    nl: Open de site en rond de installatie meteen af. Tot die tijd kan iedereen die het adres vindt dat doen.
+    open: web

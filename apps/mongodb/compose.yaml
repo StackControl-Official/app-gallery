@@ -1,0 +1,13 @@
+services:
+  db:
+    image: mongo:8.0.40@sha256:409c6c0c62512e19f2b24460e17d5114ed147d555ef4b782d72c902cb816c81c
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${DB_USER}
+      MONGO_INITDB_ROOT_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - data:/data/db
+      # The image declares this folder too. It stays empty on a single server.
+      - config:/data/configdb
+volumes:
+  data:
+  config:

@@ -1,0 +1,166 @@
+"""Check the gallery, or start its apps to see that they work.
+
+  python tools/gallery.py check            every app against the schema and the rules
+  python tools/gallery.py start [app ...]  start each app with made-up answers, twice
+"""
+
+import json
+import os
+import re
+import secrets
+import string
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import yaml
+from jsonschema import Draft202012Validator
+
+ROOT = Path(__file__).resolve().parent.parent
+APPS = ROOT / "apps"
+BUSYBOX = "public.ecr.aws/docker/library/busybox:1.37@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028"
+
+# A gallery app uses the small part of Compose that StackControl can run as it is.
+SERVICE_KEYS = {"image", "command", "environment", "volumes", "depends_on"}
+PINNED = re.compile(r"^[a-z0-9./_-]+:[\w.-]+@sha256:[0-9a-f]{64}$")
+VARIABLE = re.compile(r"(?<!\$)\$\{([^}]*)\}")
+SECRET_NAME = re.compile(r"PASSWORD|SECRET|TOKEN|KEY", re.I)
+
+
+def load(name):
+    folder = APPS / name
+    return (yaml.safe_load((folder / "app.yaml").read_text()),
+            yaml.safe_load((folder / "compose.yaml").read_text()),
+            (folder / "compose.yaml").read_text())
+
+
+def problems(name, validator):
+    app, compose, text = load(name)
+    out = [f"app.yaml {'/'.join(map(str, e.path))}: {e.message}" for e in validator.iter_errors(app)]
+    if out:
+        return out
+    services, volumes = compose.get("services", {}), set(compose.get("volumes") or {})
+    if set(compose) - {"name", "services", "volumes"}:
+        out.append(f"compose.yaml: not supported: {sorted(set(compose) - {'name', 'services', 'volumes'})}")
+    if set(services) != set(app["services"]):
+        out.append("the services in app.yaml and compose.yaml differ")
+        return out
+
+    used = set(VARIABLE.findall(text))
+    asked = {field["id"] for field in app["setup"]}
+    out += [f"${{{v}}} is used but not asked in setup" for v in sorted(used - asked)]
+    out += [f"setup asks {v} but nothing uses it" for v in sorted(asked - used)]
+    secret_ids = {f["id"] for f in app["setup"] if f["kind"] == "secret"}
+
+    mounted = set()
+    for key, service in services.items():
+        extra = set(service) - SERVICE_KEYS
+        if extra:
+            out.append(f"{key}: not supported: {sorted(extra)}")
+        if not PINNED.match(service.get("image", "")):
+            out.append(f"{key}: the image needs a tag and a digest")
+        for env, value in (service.get("environment") or {}).items():
+            if SECRET_NAME.search(env) and "RANDOM" not in env:
+                found = VARIABLE.fullmatch(str(value))
+                if not found or found.group(1) not in secret_ids:
+                    out.append(f"{key}: {env} must come from a secret in setup")
+        own = set()
+        for mount in service.get("volumes") or []:
+            source = str(mount).split(":")[0]
+            if source not in volumes:
+                out.append(f"{key}: {mount} is not a named volume")
+            own.add(source)
+        if own & mounted:
+            out.append(f"{key}: {sorted(own & mounted)} is used by two services; one app writes in a kept folder")
+        mounted |= own
+        if own != set(app["services"][key]["keep"]):
+            out.append(f"{key}: keep in app.yaml and volumes in compose.yaml differ")
+    if volumes - mounted:
+        out.append(f"volumes nobody uses: {sorted(volumes - mounted)}")
+
+    for field in app["setup"]:
+        if field["kind"] == "text" and "default" in field and not re.search(field["pattern"], field["default"]):
+            out.append(f"{field['id']}: the default does not match its own pattern")
+        if field["kind"] == "choice" and field["default"] not in [o["value"] for o in field["options"]]:
+            out.append(f"{field['id']}: the default is not one of the options")
+        if field.get("level") == "details" and field["kind"] == "text" and "default" not in field:
+            out.append(f"{field['id']}: hidden under Details, so it needs a default")
+    for step in app["after"]:
+        if "open" in step and step["open"] not in services:
+            out.append(f"after: there is no service {step['open']}")
+    return out
+
+
+def check():
+    validator = Draft202012Validator(json.loads((ROOT / "schema" / "app.schema.json").read_text()))
+    bad = 0
+    for name in names():
+        found = problems(name, validator)
+        bad += len(found)
+        print(f"{name}: {'good' if not found else ''}")
+        for line in found:
+            print(f"  {line}")
+    return bad
+
+
+def names():
+    return sorted(p.name for p in APPS.iterdir() if p.is_dir())
+
+
+def answer(field):
+    if field["kind"] == "secret":
+        letters = string.ascii_letters + string.digits
+        return "".join(secrets.choice(letters) for _ in range(field["generate"]))
+    return field.get("default") or "example"
+
+
+def start(name):
+    app, _, _ = load(name)
+    project = f"gallery-test-{name}"
+    env = {**os.environ, **{f["id"]: answer(f) for f in app["setup"]}}
+    compose = ["docker", "compose", "-p", project, "-f", str(APPS / name / "compose.yaml")]
+
+    def run(*args, quiet=False):
+        return subprocess.run([*compose, *args], env=env, check=False,
+                              stdout=subprocess.DEVNULL if quiet else None, stderr=subprocess.STDOUT if quiet else None)
+
+    def answers(service, probe):
+        if "tcp" in probe:
+            command = ["nc", "-z", "-w", "2", service, str(probe["tcp"])]
+        else:
+            command = ["wget", "-q", "-T", "5", "-O", "/dev/null", f"http://{service}:{probe['http']}{probe['path']}"]
+        return subprocess.run(["docker", "run", "--rm", "--network", f"{project}_default", BUSYBOX, *command],
+                              capture_output=True, check=False).returncode == 0
+
+    def settled():
+        """Every service answers, and still does ten seconds later: databases restart once while they set up."""
+        for _ in range(60):
+            if all(answers(s, c["check"]) for s, c in app["services"].items()):
+                time.sleep(10)
+                if all(answers(s, c["check"]) for s, c in app["services"].items()):
+                    return True
+            time.sleep(2)
+        return False
+
+    try:
+        # The second start uses the folders of the first, as an app does at every new version.
+        for turn in ("first start", "start with kept folders"):
+            if run("up", "-d", "--quiet-pull").returncode or not settled():
+                print(f"{name}: {turn} FAILED")
+                run("logs", "--tail", "40")
+                return False
+            print(f"{name}: {turn} good", flush=True)
+            run("down", quiet=True)
+        return True
+    finally:
+        run("down", "-v", quiet=True)
+
+
+if __name__ == "__main__":
+    if sys.argv[1:2] == ["check"]:
+        sys.exit(1 if check() else 0)
+    if sys.argv[1:2] == ["start"]:
+        results = [start(name) for name in (sys.argv[2:] or names())]
+        sys.exit(0 if all(results) else 1)
+    sys.exit(__doc__)

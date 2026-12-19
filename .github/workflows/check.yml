@@ -1,0 +1,63 @@
+name: Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    # Never a runner of our own: in a public repository anybody's pull request runs here.
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Check every app
+        run: |
+          docker build -q -t app-gallery-check -f tools/Dockerfile .
+          docker run --rm app-gallery-check check
+      - name: Start the apps that changed
+        if: github.event_name == 'pull_request'
+        run: |
+          changed=$(git diff --name-only HEAD^1)
+          # A change to the checker itself starts every app.
+          if grep -q '^tools/' <<< "$changed"; then apps=$(ls apps)
+          else apps=$(sed -n 's#^apps/\([^/]*\)/.*#\1#p' <<< "$changed" | sort -u); fi
+          for app in $apps; do
+            [ -d "apps/$app" ] || continue
+            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock app-gallery-check start "$app"
+          done
+
+  # The bot's own app updates go in by themselves once the apps have started with them. Everything else waits for a person.
+  merge:
+    needs: check
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      github.actor == 'dependabot[bot]' &&
+      startsWith(github.head_ref, 'dependabot/docker_compose/')
+    # Never a runner of our own: in a public repository anybody's pull request runs here.
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Merge exactly what was checked
+        env:
+          URL: ${{ github.api_url }}/repos/${{ github.repository }}/pulls/${{ github.event.number }}/merge
+          SHA: ${{ github.event.pull_request.head.sha }}
+          TOKEN: ${{ github.token }}
+        run: |
+          curl -fsS -X PUT -H "Authorization: Bearer $TOKEN" "$URL" \
+            -d "{\"merge_method\":\"squash\",\"sha\":\"$SHA\"}"

@@ -1,0 +1,46 @@
+# yaml-language-server: $schema=../../schema/app.schema.json
+format: 1
+name: PostgreSQL
+category: database
+text: { en: Database, nl: Database }
+about:
+  en: "Stores the data of your own programs: customers, orders, articles. Choose it when a program asks for PostgreSQL, or when you start something new and have no preference."
+  nl: "Bewaart de gegevens van je eigen programma’s: klanten, bestellingen, artikelen. Kies deze als een programma om PostgreSQL vraagt, of als je iets nieuws begint en geen voorkeur hebt."
+licence: PostgreSQL
+source: https://www.postgresql.org
+services:
+  db:
+    memory: 1024
+    reach: project
+    keep: { data: 20 }
+    check: { tcp: 5432 }
+setup:
+  - id: DB_NAME
+    kind: text
+    level: details
+    default: app
+    pattern: "^[a-z][a-z0-9_]{0,62}$"
+    later: first-start
+    label: { en: Name of the database, nl: Naam van de database }
+    help:
+      en: Small letters, digits and underscores.
+      nl: Kleine letters, cijfers en underscores.
+  - id: DB_USER
+    kind: text
+    level: details
+    default: app
+    pattern: "^[a-z][a-z0-9_]{0,30}$"
+    later: first-start
+    label: { en: User name, nl: Gebruikersnaam }
+  - id: DB_PASSWORD
+    kind: secret
+    generate: 32
+    share: true
+    later: first-start
+    label: { en: Password, nl: Wachtwoord }
+    help:
+      en: Other apps need it to use this database.
+      nl: Andere apps hebben dit nodig om deze database te gebruiken.
+after:
+  - en: In another app, use this address and port 5432. For the password, add a secret there and choose the one of this app.
+    nl: Gebruik in een andere app dit adres en poort 5432. Voeg daar voor het wachtwoord een geheim toe en kies dat van deze app.

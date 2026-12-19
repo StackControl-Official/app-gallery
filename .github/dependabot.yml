@@ -1,0 +1,21 @@
+version: 2
+updates:
+  # New versions of the apps. A new main version is a new choice for tenants, made by a person.
+  - package-ecosystem: docker-compose
+    directories: ["/apps/*"]
+    schedule: { interval: daily }
+    open-pull-requests-limit: 10
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+      # These two support only some of their x.y versions for years. Stay on the one chosen here.
+      - dependency-name: mariadb
+        update-types: ["version-update:semver-minor"]
+      - dependency-name: mongo
+        update-types: ["version-update:semver-minor"]
+  - package-ecosystem: docker
+    directory: /tools
+    schedule: { interval: weekly }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }

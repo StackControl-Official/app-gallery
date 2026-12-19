@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "StackControl gallery app",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "name", "category", "text", "about", "licence", "source", "services", "setup", "after"],
+  "properties": {
+    "format": { "const": 1 },
+    "name": { "type": "string", "maxLength": 40 },
+    "category": { "enum": ["database", "cache", "website", "tool"] },
+    "text": { "$ref": "#/$defs/words" },
+    "about": {
+      "type": "object",
+      "description": "When to choose this app, in one to three plain sentences. Shown on its page, above the button that puts it online.",
+      "additionalProperties": false,
+      "required": ["en", "nl"],
+      "properties": { "en": { "type": "string", "maxLength": 400 }, "nl": { "type": "string", "maxLength": 400 } }
+    },
+    "licence": { "type": "string", "description": "SPDX expression where one exists" },
+    "source": { "type": "string", "pattern": "^https://" },
+    "notice": { "$ref": "#/$defs/notice" },
+    "needs": { "type": "array", "uniqueItems": true, "items": { "enum": ["avx"] }, "description": "What the processor must offer. A cluster without it does not show the app." },
+    "services": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 5,
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["memory", "reach", "keep", "check"],
+        "properties": {
+          "memory": { "enum": [256, 512, 1024, 2048, 4096], "description": "MB the app gets for itself" },
+          "reach": { "enum": ["group", "project", "internet"], "description": "Who can reach it until the tenant chooses otherwise" },
+          "keep": { "type": "object", "description": "GiB for each kept folder, by its volume name in compose.yaml", "additionalProperties": { "type": "integer", "minimum": 1, "maximum": 1000 } },
+          "check": {
+            "oneOf": [
+              { "type": "object", "additionalProperties": false, "required": ["tcp"], "properties": { "tcp": { "$ref": "#/$defs/port" } } },
+              { "type": "object", "additionalProperties": false, "required": ["http", "path"], "properties": { "http": { "$ref": "#/$defs/port" }, "path": { "type": "string", "pattern": "^/" } } }
+            ]
+          }
+        }
+      }
+    },
+    "setup": { "type": "array", "maxItems": 8, "items": { "$ref": "#/$defs/field" } },
+    "after": {
+      "type": "array",
+      "maxItems": 4,
+      "description": "What to do once it is online. Shown as a short list on the app's page.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["en", "nl"],
+        "properties": { "en": { "type": "string", "maxLength": 200 }, "nl": { "type": "string", "maxLength": 200 }, "open": { "type": "string", "description": "Adds a button that opens the address of this service" } }
+      }
+    }
+  },
+  "$defs": {
+    "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
+    "notice": {
+      "type": "object",
+      "description": "What an operator must read and accept before the app is offered. An app with a notice starts switched off.",
+      "additionalProperties": false,
+      "required": ["en", "nl"],
+      "properties": { "en": { "type": "string", "maxLength": 400 }, "nl": { "type": "string", "maxLength": 400 } }
+    },
+    "words": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["en", "nl"],
+      "properties": { "en": { "type": "string", "minLength": 1, "maxLength": 160 }, "nl": { "type": "string", "minLength": 1, "maxLength": 160 } }
+    },
+    "field": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "label", "later"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]{1,62}$", "description": "The name used as ${ID} in compose.yaml" },
+        "kind": { "enum": ["secret", "text", "choice"] },
+        "label": { "$ref": "#/$defs/words" },
+        "help": { "$ref": "#/$defs/words" },
+        "level": { "enum": ["plain", "details"], "default": "plain", "description": "details: only shown to somebody who chose Details. Needs a default or generate." },
+        "later": { "enum": ["restart", "first-start"], "description": "restart: can be changed, the app starts again. first-start: only read the first time; a later change does nothing, so the portal does not offer one." },
+        "share": { "type": "boolean", "description": "Other apps in the project can use this secret, without anybody seeing it" },
+        "default": { "type": "string", "maxLength": 200 },
+        "pattern": { "type": "string" },
+        "generate": { "type": "integer", "minimum": 24, "maximum": 64, "description": "Length of the made-up value: letters and digits only" },
+        "options": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 6,
+          "items": { "type": "object", "additionalProperties": false, "required": ["value", "label"], "properties": { "value": { "type": "string" }, "label": { "$ref": "#/$defs/words" } } }
+        }
+      },
+      "allOf": [
+        { "if": { "properties": { "kind": { "const": "secret" } } }, "then": { "required": ["generate"], "not": { "anyOf": [{ "required": ["default"] }, { "required": ["options"] }] } }, "else": { "not": { "anyOf": [{ "required": ["generate"] }, { "required": ["share"] }] } } },
+        { "if": { "properties": { "kind": { "const": "choice" } } }, "then": { "required": ["options", "default"] }, "else": { "not": { "required": ["options"] } } },
+        { "if": { "properties": { "kind": { "const": "text" } } }, "then": { "required": ["pattern"] } }
+      ]
+    }
+  }
+}

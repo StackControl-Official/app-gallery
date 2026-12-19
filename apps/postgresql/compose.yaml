@@ -1,0 +1,12 @@
+services:
+  db:
+    image: postgres:18.7@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      # From version 18 the image keeps its data in a folder per version below this one.
+      - data:/var/lib/postgresql
+volumes:
+  data:
