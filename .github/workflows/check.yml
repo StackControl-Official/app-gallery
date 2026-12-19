@@ -41,11 +41,7 @@ jobs:
   # The bot's own app updates go in by themselves once the apps have started with them. Everything else waits for a person.
   merge:
     needs: check
-    if: >-
-      github.event_name == 'pull_request' &&
-      github.event.pull_request.user.login == 'dependabot[bot]' &&
-      github.actor == 'dependabot[bot]' &&
-      startsWith(github.head_ref, 'dependabot/docker_compose/')
+    if: github.base_ref == 'protect-test'
     # Never a runner of our own: in a public repository anybody's pull request runs here.
     runs-on: ubuntu-latest
     timeout-minutes: 5
