@@ -1,0 +1,14 @@
+services:
+  cache:
+    image: valkey/valkey:9.2.2@sha256:1789cb9924bde095461d6d1f4543deefa5929aaff7808a86f4b8f0f275a60b91
+    environment:
+      CACHE_PASSWORD: ${CACHE_PASSWORD}
+      CACHE_WHEN_FULL: ${CACHE_WHEN_FULL}
+    # 200 MB of the 256 MB in app.yaml. Change them together.
+    # The settings go in through standard input, so the password is not in the process list.
+    # Going through the entrypoint makes it run as its own user instead of root.
+    command:
+      - sh
+      - -c
+      - |
+        printf 'requirepass "%s"\nmaxmemory 200mb\nmaxmemory-policy %s\nsave ""\n' "$$CACHE_PASSWORD" "$$CACHE_WHEN_FULL" | exec docker-entrypoint.sh valkey-server -

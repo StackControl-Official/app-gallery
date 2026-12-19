@@ -1,6 +1,7 @@
-# Redis
+# Valkey
 
-Makes a website or program faster by remembering answers for a while.
+Makes a website or program faster by remembering answers for a while. Choose it when a program asks for Redis: most
+of them work with Valkey too.
 
 Use it only for what can be made again. It keeps nothing: after a restart it starts empty.
 
@@ -22,4 +23,4 @@ For the password, add a secret there and choose the one of this app. Nobody has 
 
 ## More
 
-- [Documentation of Redis](https://redis.io/docs/latest/)
+- [Documentation of Valkey](https://valkey.io/topics/)

@@ -1,6 +1,7 @@
-# Redis
+# Valkey
 
-Maakt een website of programma sneller door antwoorden even te onthouden.
+Maakt een website of programma sneller door antwoorden even te onthouden. Kies deze als een programma om Redis
+vraagt: de meeste werken ook met Valkey.
 
 Gebruik het alleen voor wat opnieuw gemaakt kan worden. Het bewaart niets: na een herstart begint het leeg.
 
@@ -22,4 +23,4 @@ Voeg daar voor het wachtwoord een geheim toe en kies dat van deze app. Niemand h
 
 ## Meer
 
-- [Documentatie van Redis](https://redis.io/docs/latest/) (Engels)
+- [Documentatie van Valkey](https://valkey.io/topics/) (Engels)
