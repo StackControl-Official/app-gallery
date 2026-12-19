@@ -89,6 +89,34 @@ def problems(name, validator):
     for step in app["after"]:
         if "open" in step and step["open"] not in services:
             out.append(f"after: there is no service {step['open']}")
+    return out + page_problems(name, app)
+
+
+def page_problems(name, app):
+    """The app's page in both languages. The portal draws it from this small part of Markdown and nothing else."""
+    out, shapes = [], []
+    for file in ("README.md", "README.nl.md"):
+        path = APPS / name / file
+        if not path.exists():
+            out.append(f"{file} is missing")
+            continue
+        text = path.read_text()
+        bare = re.sub(r"```.*?```|`[^`\n]*`", "", text, flags=re.S)
+        links = re.findall(r"\]\(([^)]*)\)", bare)
+        rules = {
+            "start with the name of the app as title": not text.startswith(f"# {app['name']}\n"),
+            "at most 4000 characters": len(text) > 4000,
+            "only titles with ##": bool(re.search(r"^#{3,}|^#(?!#)", bare.split("\n", 1)[1], re.M)),
+            "no HTML": bool(re.search(r"<[A-Za-z/!]", bare)),
+            "no pictures": "![" in bare,
+            "no tables": bool(re.search(r"^\s*\|", bare, re.M)),
+            "no link definitions": bool(re.search(r"^\s*\[[^\]]+\]:", bare, re.M)),
+            "links are https://": any(not re.fullmatch(r"https://[\w./-]+", link) for link in links),
+        }
+        out += [f"{file}: {rule}" for rule, broken in rules.items() if broken]
+        shapes.append((len(re.findall(r"^## ", bare, re.M)), text.count("```"), len(re.findall(r"^- ", bare, re.M)), links))
+    if len(shapes) == 2 and shapes[0] != shapes[1]:
+        out.append("README.md and README.nl.md differ in titles, lists, examples or links")
     return out
 
 

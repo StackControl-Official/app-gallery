@@ -3,9 +3,6 @@ format: 1
 name: MariaDB
 category: database
 text: { en: Database, nl: Database }
-about:
-  en: "Stores the data of websites and programs made for MySQL or MariaDB, such as many web shops and older sites."
-  nl: "Bewaart de gegevens van websites en programma’s die voor MySQL of MariaDB zijn gemaakt, zoals veel webwinkels en oudere sites."
 licence: GPL-2.0-only
 source: https://mariadb.org
 services:
