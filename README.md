@@ -4,7 +4,7 @@ The well-known apps a tenant can put online without knowing an image name: Postg
 Valkey and WordPress. This repository holds the list, the questions each app asks, and the bot that keeps the
 versions up to date.
 
-**Status: the list is here and checked. StackControl does not read it yet** (see [What is still needed](#what-is-still-needed)).
+**Status: the list is here, checked and signed. StackControl does not read it yet** (see [What is still needed](#what-is-still-needed)).
 
 ## The files of an app
 
@@ -90,6 +90,35 @@ Somebody adds it by hand.
 
 **A new version here never changes an app that runs.** The tenant is told, and chooses the moment.
 
+## Signing
+
+When an app changes on `main`, the whole list becomes one file with one signature:
+
+```
+https://github.com/StackControl-Official/app-gallery/releases/latest/download/gallery.json
+https://github.com/StackControl-Official/app-gallery/releases/latest/download/gallery.json.sig
+```
+
+The signature is Ed25519 over the exact bytes of `gallery.json`, in base64. The public key is `keys/gallery.pub`. To check it:
+
+```sh
+base64 -d gallery.json.sig > signature
+openssl pkeyutl -verify -rawin -pubin -inkey keys/gallery.pub -in gallery.json -sigfile signature
+```
+
+What a cluster must do:
+
+- **Check the signature before reading the file**, with the key that came with StackControl. Never fetch the key from here:
+  whoever can change the list could change that too.
+- **Check `type` and `format`**, and refuse a `serial` lower than the one it has. An old list has a correct signature as well.
+- **Keep the last good list** when fetching or checking fails, and say how old it is.
+- **Check the content again**: the schema, the page rules and the logo rules. A signature says who made it, not that it is safe.
+
+The key exists only as a GitHub secret and nobody has a copy. It signs this list and nothing else, never a StackControl
+release. If it is lost or stolen: make a new one, put its public key here and in the next StackControl release, and remove
+the old one there. Until a cluster has that release it keeps its last good list, or, if the key was stolen, should be told
+to stop fetching. So never rewrite the history of `main`: `serial` counts its commits.
+
 ## Adding or changing an app
 
 Only Docker is needed:
@@ -109,14 +138,13 @@ docker run --rm -v /var/run/docker.sock:/var/run/docker.sock app-gallery-check s
 | Checks run on GitHub's own runners, never on ours: this repository is public | `.github/workflows/check.yml` | Yes |
 | Dependabot version updates | `.github/dependabot.yml` | On by itself once the file is on `main` |
 | Workflow may merge the bot's pull requests | `permissions` in `.github/workflows/check.yml` | Yes |
-| A key to sign the list with | A secret of this repository, when signing is built | No |
+| The key that signs the list | Environment `signing`, secret `GALLERY_SIGNING_KEY`; only `main` can use it | Yes |
 
-No secret is needed today.
+That is the only secret. See [Signing](#signing).
 
 ## What is still needed
 
-1. **A signed list.** Clusters fetch the list from this repository. Publish one signed file per
-   release, and let a cluster refuse a file without a correct signature.
+1. **StackControl checks the signature** with the public key it is built with, and the rules under [Signing](#signing).
 2. **Clusters fetch it** and keep the last good copy; a cluster without internet gets the list with its StackControl release.
 3. **The operator picks** which apps to offer, on Configure › Apps of a cluster. An app with a `notice`, such as
    MongoDB, starts switched off until the operator has read and accepted it.

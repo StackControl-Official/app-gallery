@@ -2,6 +2,7 @@
 
   python tools/gallery.py check            every app against the schema and the rules
   python tools/gallery.py start [app ...]  start each app with made-up answers, twice
+  python tools/gallery.py bundle <serial> <commit> <made>  print the whole list as one file
 """
 
 import json
@@ -167,6 +168,23 @@ def check():
     return bad
 
 
+def bundle(serial, commit, made):
+    """Everything a cluster needs in one file, so there is one signature to check."""
+    apps = []
+    for name in names():
+        app, compose, _ = load(name)
+        folder = APPS / name
+        logo = folder / "logo.svg"
+        apps.append({
+            "id": name,
+            "app": app,
+            "compose": compose,
+            "page": {"en": (folder / "README.md").read_text(), "nl": (folder / "README.nl.md").read_text()},
+            "logo": logo.read_text() if logo.exists() else None,
+        })
+    return {"type": "stackcontrol-app-gallery", "format": 1, "serial": int(serial), "commit": commit, "made": made, "apps": apps}
+
+
 def names():
     return sorted(p.name for p in APPS.iterdir() if p.is_dir())
 
@@ -226,4 +244,7 @@ if __name__ == "__main__":
     if sys.argv[1:2] == ["start"]:
         results = [start(name) for name in (sys.argv[2:] or names())]
         sys.exit(0 if all(results) else 1)
+    if sys.argv[1:2] == ["bundle"] and len(sys.argv) == 5:
+        print(json.dumps(bundle(*sys.argv[2:]), ensure_ascii=False, sort_keys=True, separators=(",", ":")))
+        sys.exit(0)
     sys.exit(__doc__)
