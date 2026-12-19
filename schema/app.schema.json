@@ -3,19 +3,12 @@
   "title": "StackControl gallery app",
   "type": "object",
   "additionalProperties": false,
-  "required": ["format", "name", "category", "text", "about", "licence", "source", "services", "setup", "after"],
+  "required": ["format", "name", "category", "text", "licence", "source", "services", "setup", "after"],
   "properties": {
     "format": { "const": 1 },
     "name": { "type": "string", "maxLength": 40 },
     "category": { "enum": ["database", "cache", "website", "tool"] },
     "text": { "$ref": "#/$defs/words" },
-    "about": {
-      "type": "object",
-      "description": "When to choose this app, in one to three plain sentences. Shown on its page, above the button that puts it online.",
-      "additionalProperties": false,
-      "required": ["en", "nl"],
-      "properties": { "en": { "type": "string", "maxLength": 400 }, "nl": { "type": "string", "maxLength": 400 } }
-    },
     "licence": { "type": "string", "description": "SPDX expression where one exists" },
     "source": { "type": "string", "pattern": "^https://" },
     "notice": { "$ref": "#/$defs/notice" },

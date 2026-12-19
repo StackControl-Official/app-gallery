@@ -3,9 +3,6 @@ format: 1
 name: PostgreSQL
 category: database
 text: { en: Database, nl: Database }
-about:
-  en: "Stores the data of your own programs: customers, orders, articles. Choose it when a program asks for PostgreSQL, or when you start something new and have no preference."
-  nl: "Bewaart de gegevens van je eigen programma’s: klanten, bestellingen, artikelen. Kies deze als een programma om PostgreSQL vraagt, of als je iets nieuws begint en geen voorkeur hebt."
 licence: PostgreSQL
 source: https://www.postgresql.org
 services:

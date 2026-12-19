@@ -6,12 +6,13 @@ versions up to date.
 
 **Status: the list is here and checked. StackControl does not read it yet** (see [What is still needed](#what-is-still-needed)).
 
-## An app is two files
+## The files of an app
 
 | File | Says |
 |---|---|
 | `apps/<app>/compose.yaml` | What runs: images, variables, kept folders. One service is one app; several services arrive as a group |
 | `apps/<app>/app.yaml` | What StackControl shows and asks: name, sizes, who can reach it, the setup questions, what to do afterwards |
+| `apps/<app>/README.md` and `README.nl.md` | The page about the app, for people: when to choose it, how to use it, what to watch out for. GitHub shows it too |
 
 `schema/app.schema.json` describes `app.yaml`. Editors with YAML support use it for completion and errors.
 
@@ -46,6 +47,17 @@ Rules that keep it small:
 - **`later` is honest.** Databases read their password only the first time. The portal must not offer a change that
   does nothing.
 - **Every text in English and Dutch.**
+
+## The page of an app
+
+The portal shows `README.md`, or `README.nl.md` in Dutch, on the page where somebody decides to put the app online. What
+`app.yaml` already says (version, sizes, ports, licence) is drawn beside it, so leave it out of the text: it would go
+out of date.
+
+Use titles with `##`, paragraphs, lists, bold, italic, code and links to `https://`. The check refuses HTML, pictures and
+tables: a picture from elsewhere tells its server who looked, and HTML in a list that updates itself could run something
+in the portal. The portal must hold to the same rules, not trust this check. Both languages have the same titles, lists
+and links.
 
 ## Versions
 

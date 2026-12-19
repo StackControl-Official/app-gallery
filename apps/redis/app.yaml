@@ -3,9 +3,6 @@ format: 1
 name: Redis
 category: cache
 text: { en: Fast memory for other apps, nl: Snel geheugen voor andere apps }
-about:
-  en: "Makes a website or program faster by remembering answers for a while. Use it only for what can be made again."
-  nl: "Maakt een website of programma sneller door antwoorden even te onthouden. Gebruik het alleen voor wat opnieuw gemaakt kan worden."
 licence: RSALv2 OR SSPL-1.0 OR AGPL-3.0-only
 source: https://redis.io
 services:

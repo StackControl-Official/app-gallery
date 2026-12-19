@@ -3,9 +3,6 @@ format: 1
 name: WordPress
 category: website
 text: { en: A website you edit in the browser, nl: Een website die je in de browser bewerkt }
-about:
-  en: "A website or blog that you write and change in the browser, without programming. It comes with its own database."
-  nl: "Een website of blog die je in de browser schrijft en aanpast, zonder te programmeren. De eigen database zit erbij."
 licence: GPL-2.0-or-later
 source: https://wordpress.org
 services:

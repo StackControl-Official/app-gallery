@@ -3,9 +3,6 @@ format: 1
 name: MongoDB
 category: database
 text: { en: Database for documents, nl: Database voor documenten }
-about:
-  en: "Stores documents that do not all have the same fields. Choose it when a program asks for MongoDB."
-  nl: "Bewaart documenten die niet allemaal dezelfde velden hebben. Kies deze als een programma om MongoDB vraagt."
 licence: SSPL-1.0
 notice:
   en: MongoDB has the SSPL licence. Offering MongoDB itself to others as a service can oblige you to publish the source code of your whole service. Get legal advice before you offer it.
