@@ -139,6 +139,7 @@ docker run --rm -v /var/run/docker.sock:/var/run/docker.sock app-gallery-check s
 | Dependabot version updates | `.github/dependabot.yml` | On by itself once the file is on `main` |
 | Workflow may merge the bot's pull requests | `permissions` in `.github/workflows/check.yml` | Yes |
 | The key that signs the list | Environment `signing`, secret `GALLERY_SIGNING_KEY`; only `main` can use it | Yes |
+| `main` changes only through a pull request that passed `check`; nobody can rewrite or delete it | Settings, Rules, "main only through checked pull requests" | Yes |
 
 That is the only secret. See [Signing](#signing).
 
