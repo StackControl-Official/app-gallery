@@ -1,10 +1,10 @@
 # yaml-language-server: $schema=../../schema/app.schema.json
 format: 1
-name: Redis
+name: Valkey
 category: cache
 text: { en: Fast memory for other apps, nl: Snel geheugen voor andere apps }
-licence: RSALv2 OR SSPL-1.0 OR AGPL-3.0-only
-source: https://redis.io
+licence: BSD-3-Clause
+source: https://valkey.io
 services:
   cache:
     memory: 256

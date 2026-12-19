@@ -1,7 +1,7 @@
 # StackControl app gallery
 
 The well-known apps a tenant can put online without knowing an image name: PostgreSQL, MariaDB, MongoDB,
-Redis and WordPress. This repository holds the list, the questions each app asks, and the bot that keeps the
+Valkey and WordPress. This repository holds the list, the questions each app asks, and the bot that keeps the
 versions up to date.
 
 **Status: the list is here and checked. StackControl does not read it yet** (see [What is still needed](#what-is-still-needed)).
@@ -74,7 +74,7 @@ service to show it, or when they said yes in writing; link that answer in the pu
 | PostgreSQL | No, ask first | Using the name for facts is fine; other uses, such as the elephant, [need approval](https://www.postgresql.org/about/policies/trademarks/) |
 | MariaDB | No, ask first | Only [its own versions of the logo](https://mariadb.com/about-us/logos/), unchanged, and ask for clearance outside Finland |
 | MongoDB | No, ask first | [Not for a database service from somebody else](https://www.mongodb.com/legal/trademark-usage-guidelines) |
-| Redis | No, needs an agreement | A hosted service that gives customers Redis itself may use [neither the logo nor the name](https://redis.io/legal/trademark-policy/) without one, except as "Redis compatible" |
+| Valkey | No, ask first | The name is fine in true statements; the logo in a commercial product [needs written permission](https://www.linuxfoundation.org/legal/trademark-usage) |
 
 The names and logos belong to their makers. StackControl is not part of them and they do not endorse it. The WordPress
 file comes from [Simple Icons](https://simpleicons.org) (CC0).
@@ -132,7 +132,10 @@ The list only names images; a tenant's app fetches them from their makers. Some 
 software as a service. **Read these before offering them to tenants, and ask for legal advice:**
 
 - **MongoDB: SSPL-1.0.** Whoever offers MongoDB itself to others as a service must publish the source code of the whole service.
-- **Redis: choose RSALv2, SSPL-1.0 or AGPL-3.0.** The first two limit offering it as a service; the AGPL has its own conditions.
+
+Redis is left out on purpose. Its [trademark rules](https://redis.io/legal/trademark-policy/) ask for an agreement before a
+hosted service that gives customers Redis itself may use the name, and its licences limit such a service too. Valkey
+continues the last version with a free licence (BSD) and works with most programs that ask for Redis.
 
 The files in this repository have the Apache License 2.0 (`LICENSE`). The apps they name keep their own licences.
 
@@ -141,4 +144,4 @@ The files in this repository have the Apache License 2.0 (`LICENSE`). The apps t
 - **MongoDB** does not start on a processor without AVX. `needs: [avx]` hides it there. The small virtual machine
   an app runs in must pass AVX on too.
 - **WordPress** has no password until somebody finishes its installation in the browser.
-- **Redis** keeps nothing: it is set up as a cache, with 200 MB of the 256 MB for data.
+- **Valkey** keeps nothing: it is set up as a cache, with 200 MB of the 256 MB for data.
