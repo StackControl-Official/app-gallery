@@ -88,21 +88,21 @@ and links.
 A logo is a square `logo.svg` with shapes and colours only. The check refuses scripts, links, styles and text, and the
 portal shows it as a picture, never as part of its own page.
 
-**Being able to download a logo does not mean we may show it.** Add one only when its maker's rules allow a hosting
-service to show it, or when they said yes in writing; link that answer in the pull request. This repository is public, so
-a logo here is published. As read on 19 December 2026:
+**Being able to download a logo does not mean we may show it.** The owner of StackControl decided on 21 December 2026 to show
+them while StackControl is only used internally. **Before anybody outside can use it, each logo below without a "yes" needs
+its maker's permission, or has to go.** As read on 19 December 2026:
 
-| App | Logo here | What the maker says |
+| App | May stay | What the maker says |
 |---|---|---|
 | WordPress | Yes | Services may use the name and logo to [refer to and explain what they offer](https://wordpressfoundation.org/trademark-policy) |
 | PostgreSQL | No, ask first | Using the name for facts is fine; other uses, such as the elephant, [need approval](https://www.postgresql.org/about/policies/trademarks/) |
 | MariaDB | No, ask first | Only [its own versions of the logo](https://mariadb.com/about-us/logos/), unchanged, and ask for clearance outside Finland |
 | MongoDB | No, ask first | [Not for a database service from somebody else](https://www.mongodb.com/legal/trademark-usage-guidelines) |
-| nginx, Apache with PHP, Gitea, JupyterLab, Mosquitto, Node-RED, InfluxDB, Grafana | No, rules not read yet | |
+| nginx, Apache with PHP, Gitea, JupyterLab, Mosquitto, Node-RED, InfluxDB, Grafana | Rules not read yet | |
 | Valkey | No, ask first | The name is fine in true statements; the logo in a commercial product [needs written permission](https://www.linuxfoundation.org/legal/trademark-usage) |
 
-The names and logos belong to their makers. StackControl is not part of them and they do not endorse it. The WordPress
-file comes from [Simple Icons](https://simpleicons.org) (CC0).
+The names and logos belong to their makers. StackControl is not part of them and they do not endorse it. The files
+come from [Simple Icons](https://simpleicons.org), Valkey's from its own site.
 
 ## Versions
 
@@ -114,6 +114,15 @@ A new main version (PostgreSQL 18 to 19) is never taken by itself: the data of a
 Somebody adds it by hand.
 
 **A new version here never changes an app that runs.** The tenant is told, and chooses the moment.
+
+## What a pull request runs
+
+| Changed | Checked | Started |
+|---|---|---|
+| Only `README.md`, `LICENSE` or `docs/` here | Nothing | Nothing |
+| A page or logo of an app | Every app | Nothing |
+| `app.yaml` or `compose.yaml` of an app | Every app | That app |
+| `tools/` | Every app | Every app |
 
 ## Signing
 

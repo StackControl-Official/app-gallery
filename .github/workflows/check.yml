@@ -22,18 +22,28 @@ jobs:
         with:
           fetch-depth: 2
           persist-credentials: false
+      # The job itself always runs: main asks for it, and a workflow that is left out never passes.
+      - name: See what changed
+        id: changed
+        run: |
+          changed=$(git diff --name-only HEAD^1)
+          # The pages in apps/ are part of the list, so they are checked. This repository's own texts are not.
+          if grep -qvE '^(README\.md|LICENSE|docs/.*)$' <<< "$changed"; then echo check=true; else echo check=false; fi >> "$GITHUB_OUTPUT"
+          # A change to the checker itself starts every app; a page or a logo starts none.
+          if grep -q '^tools/' <<< "$changed"; then apps=$(ls apps)
+          else apps=$(sed -nE 's#^apps/([^/]*)/(app|compose)\.yaml$#\1#p' <<< "$changed" | sort -u); fi
+          echo "apps=$(xargs <<< "$apps")" >> "$GITHUB_OUTPUT"
       - name: Check every app
+        if: steps.changed.outputs.check == 'true'
         run: |
           docker build -q -t app-gallery-check -f tools/Dockerfile .
           docker run --rm app-gallery-check check
       - name: Start the apps that changed
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' && steps.changed.outputs.apps != ''
+        env:
+          APPS: ${{ steps.changed.outputs.apps }}
         run: |
-          changed=$(git diff --name-only HEAD^1)
-          # A change to the checker itself starts every app.
-          if grep -q '^tools/' <<< "$changed"; then apps=$(ls apps)
-          else apps=$(sed -n 's#^apps/\([^/]*\)/.*#\1#p' <<< "$changed" | sort -u); fi
-          for app in $apps; do
+          for app in $APPS; do
             [ -d "apps/$app" ] || continue
             docker run --rm -v /var/run/docker.sock:/var/run/docker.sock app-gallery-check start "$app"
           done
