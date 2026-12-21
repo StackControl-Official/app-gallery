@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=../../schema/app.schema.json
+format: 2
+name: Apache with PHP
+category: website
+also: [web server, webserver, httpd, php, lamp, xampp, html, hosting, website, laravel]
+text: { en: Put your own PHP site online, nl: Zet je eigen PHP-site online }
+licence: Apache-2.0 AND PHP-3.01 AND GPL-3.0-only
+source: https://httpd.apache.org
+services:
+  web:
+    memory: 512
+    reach: internet
+    keep: { site: 5 }
+    check: { http: 8080, path: /healthcheck }
+setup:
+  - id: SHOW_ERRORS
+    kind: choice
+    default: "Off"
+    later: restart
+    label: { en: When your PHP has a mistake, nl: Als er een fout in je PHP zit }
+    options:
+      - value: "Off"
+        label: { en: Write it in the log, nl: Schrijf die in het logboek }
+      - value: "On"
+        label: { en: "Show it on the page too, while you are building", nl: "Toon die ook op de pagina, zolang je nog bouwt" }
+after:
+  - en: Put your files in the folder site. The page people see first is index.php or index.html.
+    nl: Zet je bestanden in de map site. De pagina die mensen het eerst zien, is index.php of index.html.
+    folder: site
+  - en: Then open your site.
+    nl: Open daarna je site.
+    open: web

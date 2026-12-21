@@ -1,0 +1,29 @@
+services:
+  web:
+    image: gitea/gitea:28.5.0-rootless@sha256:90653821ae0010ec43d8cc186521dc4a967f24c48b28cece3200468e5409da06
+    environment:
+      ADMIN_USER: ${ADMIN_USER}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      GITEA__security__INSTALL_LOCK: "true"
+      GITEA__security__SECRET_KEY: ${SECRET_KEY}
+      GITEA__service__DISABLE_REGISTRATION: ${CLOSED}
+      # An app has one port, and it is for the web page. Git works over it too.
+      GITEA__server__DISABLE_SSH: "true"
+    # The account is made before the site opens, so nobody else can take it.
+    command:
+      - sh
+      - -c
+      - |
+        set -e
+        gitea migrate
+        if [ "$$(gitea admin user list | wc -l)" -le 1 ]; then
+          gitea admin user create --admin --username "$$ADMIN_USER" --password "$$ADMIN_PASSWORD" --email "$$ADMIN_USER@localhost.localdomain" --must-change-password=false
+        fi
+        unset ADMIN_USER ADMIN_PASSWORD
+        exec gitea web
+    volumes:
+      - data:/var/lib/gitea
+      - config:/etc/gitea
+volumes:
+  data:
+  config:

@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=../../schema/app.schema.json
+format: 2
+name: nginx
+category: website
+also: [web server, webserver, html, static, hosting, website, react, vue]
+text: { en: Put your own web pages online, nl: Zet je eigen webpagina's online }
+licence: BSD-2-Clause
+source: https://nginx.org
+services:
+  web:
+    memory: 256
+    reach: internet
+    keep: { site: 5 }
+    check: { http: 80, path: /.well-known/online }
+setup:
+  - id: NOT_FOUND
+    kind: choice
+    default: "=404"
+    later: restart
+    label: { en: When a page does not exist, nl: Als een pagina niet bestaat }
+    options:
+      - value: "=404"
+        label: { en: Say that it was not found, nl: Zeg dat die niet is gevonden }
+      - value: /index.html
+        label: { en: "Show index.html, for React, Vue and the like", nl: "Toon index.html, voor React, Vue en dergelijke" }
+after:
+  - en: Put your files in the folder site. The page people see first is index.html.
+    nl: Zet je bestanden in de map site. De pagina die mensen het eerst zien, is index.html.
+    folder: site
+  - en: Then open your site.
+    nl: Open daarna je site.
+    open: web

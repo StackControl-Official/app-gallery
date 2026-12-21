@@ -4,6 +4,7 @@ name: Release
 on:
   push:
     branches: [main]
+    paths-ignore: [README.md, LICENSE, "docs/**"]
   # The bot's merges do not count as a push, so its merge job starts this one.
   workflow_dispatch:
   # Catches whatever the two above missed.

@@ -1,0 +1,20 @@
+services:
+  web:
+    # Apache's own image has no PHP, and PHP's own has no database drivers. This one has both, and does not run as root.
+    image: serversideup/php:8.6.1-fpm-apache@sha256:f832e059a75638734c5b151f47ff49bad44ec3a9b3ad03cdf1a3d6477f31b761
+    environment:
+      APACHE_DOCUMENT_ROOT: /var/www/html
+      PHP_DISPLAY_ERRORS: ${SHOW_ERRORS}
+      SHOW_WELCOME_MESSAGE: "false"
+    entrypoint:
+      - sh
+      - -c
+      - |
+        if [ -z "$$(ls -A /var/www/html)" ]; then
+          printf '%s\n' '<!doctype html>' '<meta charset="utf-8">' '<title>It works</title>' '<h1>It works</h1>' '<p>PHP <?= PHP_VERSION ?>. Put your own files in the folder <b>site</b>.</p>' > /var/www/html/index.php
+        fi
+        exec docker-php-serversideup-entrypoint /init
+    volumes:
+      - site:/var/www/html
+volumes:
+  site:

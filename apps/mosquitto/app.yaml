@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../../schema/app.schema.json
+format: 2
+name: Mosquitto
+category: iot
+also: [mqtt, broker, iot, sensor, esp32, arduino]
+text: { en: MQTT messages between devices and programs, nl: MQTT-berichten tussen apparaten en programma's }
+licence: EPL-2.0 OR BSD-3-Clause
+source: https://mosquitto.org
+services:
+  broker:
+    memory: 256
+    reach: project
+    keep: { data: 1 }
+    check: { tcp: 1883 }
+setup:
+  - id: MQTT_USER
+    kind: text
+    default: mqtt
+    pattern: "^[A-Za-z0-9][A-Za-z0-9_-]{0,30}$"
+    later: restart
+    label: { en: User name, nl: Gebruikersnaam }
+    help: { en: "Letters, digits, hyphens and underscores.", nl: "Letters, cijfers, streepjes en underscores." }
+  - id: MQTT_PASSWORD
+    kind: secret
+    generate: 24
+    show: true
+    share: true
+    later: restart
+    label: { en: Password, nl: Wachtwoord }
+    help: { en: "Your devices and programs sign in with it.", nl: "Je apparaten en programma's melden zich hiermee aan." }
+after:
+  - en: In Node-RED or another app, use this address and port 1883, with the user name and password you chose.
+    nl: Gebruik in Node-RED of een andere app dit adres en poort 1883, met de gebruikersnaam en het wachtwoord die je koos.
+  - en: A device outside your project, such as an ESP32, can only reach it once everyone on the internet can.
+    nl: Een apparaat buiten je project, zoals een ESP32, kan er pas bij als iedereen op internet erbij kan.

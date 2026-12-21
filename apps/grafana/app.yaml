@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../../schema/app.schema.json
+format: 2
+name: Grafana
+category: iot
+also: [dashboard, graph, chart, monitoring, iot]
+text: { en: Dashboards with graphs of your data, nl: Dashboards met grafieken van je gegevens }
+licence: AGPL-3.0-only
+source: https://grafana.com
+services:
+  web:
+    memory: 1024
+    reach: internet
+    keep: { data: 5 }
+    check: { http: 3000, path: /api/health }
+setup:
+  - id: ADMIN_USER
+    kind: text
+    default: admin
+    pattern: "^[A-Za-z0-9][A-Za-z0-9_-]{0,30}$"
+    later: first-start
+    level: details
+    label: { en: User name, nl: Gebruikersnaam }
+  - id: ADMIN_PASSWORD
+    kind: secret
+    generate: 24
+    show: true
+    later: first-start
+    label: { en: Password, nl: Wachtwoord }
+    help: { en: "You sign in with it. The user name is admin, unless you changed it.", nl: "Hiermee meld je je aan. De gebruikersnaam is admin, tenzij je die hebt veranderd." }
+after:
+  - en: Open Grafana and sign in with the password you chose.
+    nl: Open Grafana en meld je aan met het wachtwoord dat je koos.
+    open: web
+  - en: Then add your database under Connections, with its address inside this project.
+    nl: Voeg daarna je database toe bij Connections, met het adres binnen dit project.

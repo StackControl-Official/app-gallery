@@ -1,7 +1,8 @@
 # yaml-language-server: $schema=../../schema/app.schema.json
-format: 1
+format: 2
 name: MongoDB
 category: database
+also: [mongo, nosql]
 text: { en: Database for documents, nl: Database voor documenten }
 licence: SSPL-1.0
 notice:

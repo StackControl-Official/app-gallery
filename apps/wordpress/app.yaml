@@ -1,7 +1,8 @@
 # yaml-language-server: $schema=../../schema/app.schema.json
-format: 1
+format: 2
 name: WordPress
 category: website
+also: [blog, website, site, wp, cms]
 text: { en: A website you edit in the browser, nl: Een website die je in de browser bewerkt }
 licence: GPL-2.0-or-later
 source: https://wordpress.org

@@ -1,7 +1,8 @@
 # yaml-language-server: $schema=../../schema/app.schema.json
-format: 1
+format: 2
 name: PostgreSQL
 category: database
+also: [postgres, sql, psql]
 text: { en: Database, nl: Database }
 licence: PostgreSQL
 source: https://www.postgresql.org

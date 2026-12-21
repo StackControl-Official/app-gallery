@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../../schema/app.schema.json
+format: 2
+name: Node-RED
+category: iot
+also: [nodered, flow, mqtt, iot, automation, low-code]
+text: { en: Connect devices and services by drawing lines, nl: Verbind apparaten en diensten door lijnen te trekken }
+licence: Apache-2.0
+source: https://nodered.org
+services:
+  editor:
+    memory: 512
+    reach: internet
+    keep: { data: 5 }
+    check: { http: 1880, path: /auth/login }
+setup:
+  - id: EDITOR_USER
+    kind: text
+    default: admin
+    pattern: "^[A-Za-z0-9][A-Za-z0-9_-]{0,30}$"
+    later: restart
+    label: { en: User name, nl: Gebruikersnaam }
+    help: { en: "Letters, digits, hyphens and underscores.", nl: "Letters, cijfers, streepjes en underscores." }
+  - id: EDITOR_PASSWORD
+    kind: secret
+    generate: 24
+    show: true
+    later: restart
+    label: { en: Password, nl: Wachtwoord }
+    help: { en: "You sign in to the editor with it.", nl: "Hiermee meld je je aan bij de editor." }
+after:
+  - en: Open the editor and sign in with the user name and password you chose.
+    nl: Open de editor en meld je aan met de gebruikersnaam en het wachtwoord die je koos.
+    open: editor
+  - en: Pages and addresses that you make in a flow have no password. Add one there if not everybody may use them.
+    nl: Pagina's en adressen die je in een flow maakt, hebben geen wachtwoord. Voeg er daar een toe als niet iedereen erbij mag.

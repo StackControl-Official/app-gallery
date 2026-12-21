@@ -1,0 +1,26 @@
+# yaml-language-server: $schema=../../schema/app.schema.json
+format: 2
+name: JupyterLab
+category: code
+also: [jupyter, python, notebook, data science, machine learning]
+text: { en: Python notebooks in the browser, nl: Python-notebooks in de browser }
+licence: BSD-3-Clause
+source: https://jupyter.org
+services:
+  lab:
+    memory: 2048
+    reach: internet
+    keep: { work: 20 }
+    check: { http: 8888, path: /api }
+setup:
+  - id: LAB_PASSWORD
+    kind: secret
+    generate: 32
+    show: true
+    later: restart
+    label: { en: Password, nl: Wachtwoord }
+    help: { en: "Whoever has it can run programs here. JupyterLab calls it a token.", nl: "Wie dit heeft, kan hier programma's draaien. JupyterLab noemt het een token." }
+after:
+  - en: Open JupyterLab and fill in the password you chose where it asks for a token.
+    nl: Open JupyterLab en vul het wachtwoord dat je koos in waar om een token wordt gevraagd.
+    open: lab

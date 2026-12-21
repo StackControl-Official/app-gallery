@@ -1,7 +1,8 @@
 # yaml-language-server: $schema=../../schema/app.schema.json
-format: 1
+format: 2
 name: MariaDB
 category: database
+also: [mysql, sql]
 text: { en: Database, nl: Database }
 licence: GPL-2.0-only
 source: https://mariadb.org
