@@ -1,10 +1,19 @@
 # StackControl app gallery
 
-The well-known apps a tenant can put online without knowing an image name: PostgreSQL, MariaDB, MongoDB,
-Valkey and WordPress. This repository holds the list, the questions each app asks, and the bot that keeps the
+The well-known apps a tenant can put online without knowing an image name:
+
+| For | Apps |
+|---|---|
+| Websites | nginx, Apache with PHP, WordPress |
+| Programming | Gitea, JupyterLab |
+| Sensors and devices | Mosquitto (MQTT), Node-RED, InfluxDB, Grafana |
+| Databases and fast memory | PostgreSQL, MariaDB, MongoDB, Valkey |
+
+This repository holds the list, the questions each app asks, and the bot that keeps the
 versions up to date.
 
-**Status: the list is here, checked and signed. StackControl does not read it yet** (see [What is still needed](#what-is-still-needed)).
+**Status: format 2, checked and signed.** StackControl reads it with a release that knows format 2; an older one keeps the last
+list of format 1.
 
 ## The files of an app
 
@@ -29,7 +38,16 @@ setup:
     generate: 32          # made up for the tenant, who may type one instead
     later: first-start    # only read the first time: a later change would do nothing
     label: { en: Password, nl: Wachtwoord }
+  - id: ADMIN_PASSWORD
+    kind: secret
+    generate: 24
+    show: true            # somebody signs in with it, so they see it before the app is made
+    later: restart
+    label: { en: Password, nl: Wachtwoord }
 after:
+  - en: Put your files in the folder site.
+    nl: Zet je bestanden in de map site.
+    folder: site          # a button to this kept folder
   - en: Open the site and finish the installation right away.
     nl: Open de site en rond de installatie meteen af.
     open: web             # a button to the address of this service
@@ -45,6 +63,11 @@ Rules that keep it small:
   from a `secret` question; the check refuses anything else.
 - **Nobody copies a password.** `share: true` lets another app in the same project use a secret: the tenant picks
   "password of shop-db", and no one sees it.
+- **Nobody is locked out.** Nobody can read a secret back. `show: true` marks one that a person needs, to sign in or to fill
+  in on a device. The wizard shows it, with a button to copy it. Leave it off for a password between two apps.
+- **A login from the first second.** An app that can be reached from the internet and has no login of its own accord gets one
+  in `compose.yaml`, with `entrypoint` or `command`. The password goes in through a variable, never into the text.
+- **An app is found by what people call it.** `also` has the words for that, such as `redis` for Valkey. They are not shown.
 - **`later` is honest.** Databases read their password only the first time. The portal must not offer a change that
   does nothing.
 - **Every text in English and Dutch.**
@@ -66,7 +89,8 @@ A logo is a square `logo.svg` with shapes and colours only. The check refuses sc
 portal shows it as a picture, never as part of its own page.
 
 **Being able to download a logo does not mean we may show it.** Add one only when its maker's rules allow a hosting
-service to show it, or when they said yes in writing; link that answer in the pull request. As read on 19 December 2026:
+service to show it, or when they said yes in writing; link that answer in the pull request. This repository is public, so
+a logo here is published. As read on 19 December 2026:
 
 | App | Logo here | What the maker says |
 |---|---|---|
@@ -74,6 +98,7 @@ service to show it, or when they said yes in writing; link that answer in the pu
 | PostgreSQL | No, ask first | Using the name for facts is fine; other uses, such as the elephant, [need approval](https://www.postgresql.org/about/policies/trademarks/) |
 | MariaDB | No, ask first | Only [its own versions of the logo](https://mariadb.com/about-us/logos/), unchanged, and ask for clearance outside Finland |
 | MongoDB | No, ask first | [Not for a database service from somebody else](https://www.mongodb.com/legal/trademark-usage-guidelines) |
+| nginx, Apache with PHP, Gitea, JupyterLab, Mosquitto, Node-RED, InfluxDB, Grafana | No, rules not read yet | |
 | Valkey | No, ask first | The name is fine in true statements; the logo in a commercial product [needs written permission](https://www.linuxfoundation.org/legal/trademark-usage) |
 
 The names and logos belong to their makers. StackControl is not part of them and they do not endorse it. The WordPress
@@ -172,5 +197,11 @@ The files in this repository have the Apache License 2.0 (`LICENSE`). The apps t
 
 - **MongoDB** does not start on a processor without AVX. `needs: [avx]` hides it there. The small virtual machine
   an app runs in must pass AVX on too.
+- **InfluxDB** stays on version 2: version 3 has no web page to sign in to.
+- **JupyterLab** uses the small image. The scientific ones are larger than an app's disk. Packages go into the kept folder.
+- **Gitea** makes the first account itself, before the site opens, so nobody else can take it.
+- **Apache with PHP** uses the image of serversideup: PHP's own has no drivers for MariaDB and PostgreSQL.
+- **Left out on purpose:** n8n (its licence limits hosting it for others), Adminer and phpMyAdmin (a public way to every
+  database of a project), and code-server (it needs HTTPS).
 - **WordPress** has no password until somebody finishes its installation in the browser.
 - **Valkey** keeps nothing: it is set up as a cache, with 200 MB of the 256 MB for data.

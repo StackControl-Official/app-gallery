@@ -1,0 +1,27 @@
+services:
+  web:
+    image: nginx:1.30.9@sha256:3365b0811db5367912f2591c660ec6b4ec3795f3a9e02f675104d1bd25bbb652
+    environment:
+      NOT_FOUND: ${NOT_FOUND}
+    # A site that is still empty must not count as one that does not work, so the check has an address of its own.
+    command:
+      - sh
+      - -c
+      - |
+        cat > /etc/nginx/conf.d/default.conf <<END
+        server {
+          listen 80;
+          root /usr/share/nginx/html;
+          index index.html index.htm;
+          charset utf-8;
+          absolute_redirect off;
+          location / { try_files \$$uri \$$uri/ $$NOT_FOUND; }
+          location ~ /\.(?!well-known) { deny all; }
+          location = /.well-known/online { access_log off; default_type text/plain; return 200 "online"; }
+        }
+        END
+        exec nginx -g 'daemon off;'
+    volumes:
+      - site:/usr/share/nginx/html
+volumes:
+  site:

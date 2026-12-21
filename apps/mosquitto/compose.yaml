@@ -1,0 +1,22 @@
+services:
+  broker:
+    image: eclipse-mosquitto:2.1.4-alpine@sha256:fa12172a051310efe5bcb7a6a11b77bd5faacb82cbacd7742aa758bf024fd8e4
+    environment:
+      MQTT_USER: ${MQTT_USER}
+      MQTT_PASSWORD: ${MQTT_PASSWORD}
+    # Without a password file Mosquitto lets everybody in, or nobody. The file is made again at each start, so a new
+    # password works after a restart.
+    command:
+      - sh
+      - -c
+      - |
+        set -e
+        printf '%s\n' 'listener 1883' 'allow_anonymous false' 'password_file /mosquitto/config/passwords' 'persistence true' 'persistence_location /mosquitto/data/' 'log_dest stdout' > /mosquitto/config/app.conf
+        rm -f /mosquitto/config/passwords
+        mosquitto_passwd -b -c /mosquitto/config/passwords "$$MQTT_USER" "$$MQTT_PASSWORD"
+        chown mosquitto:mosquitto /mosquitto/config/passwords
+        exec mosquitto -c /mosquitto/config/app.conf
+    volumes:
+      - data:/mosquitto/data
+volumes:
+  data:

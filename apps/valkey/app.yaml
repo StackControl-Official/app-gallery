@@ -1,7 +1,8 @@
 # yaml-language-server: $schema=../../schema/app.schema.json
-format: 1
+format: 2
 name: Valkey
 category: cache
+also: [redis, cache, memcached, keydb]
 text: { en: Fast memory for other apps, nl: Snel geheugen voor andere apps }
 licence: BSD-3-Clause
 source: https://valkey.io

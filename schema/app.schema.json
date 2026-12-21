@@ -5,9 +5,10 @@
   "additionalProperties": false,
   "required": ["format", "name", "category", "text", "licence", "source", "services", "setup", "after"],
   "properties": {
-    "format": { "const": 1 },
+    "format": { "const": 2 },
     "name": { "type": "string", "maxLength": 40 },
-    "category": { "enum": ["database", "cache", "website", "tool"] },
+    "category": { "enum": ["database", "cache", "website", "iot", "code", "tool"] },
+    "also": { "type": "array", "maxItems": 12, "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9 -]{0,29}$" }, "description": "Other words people search for: what it replaces, or what it is for. Never shown." },
     "text": { "$ref": "#/$defs/words" },
     "licence": { "type": "string", "description": "SPDX expression where one exists" },
     "source": { "type": "string", "pattern": "^https://" },
@@ -43,7 +44,8 @@
         "type": "object",
         "additionalProperties": false,
         "required": ["en", "nl"],
-        "properties": { "en": { "type": "string", "maxLength": 200 }, "nl": { "type": "string", "maxLength": 200 }, "open": { "type": "string", "description": "Adds a button that opens the address of this service" } }
+        "not": { "required": ["open", "folder"] },
+        "properties": { "en": { "type": "string", "maxLength": 200 }, "nl": { "type": "string", "maxLength": 200 }, "open": { "type": "string", "description": "Adds a button that opens the address of this service" }, "folder": { "type": "string", "description": "Adds a button that opens this kept folder, by its volume name in compose.yaml" } }
       }
     }
   },
@@ -74,6 +76,7 @@
         "level": { "enum": ["plain", "details"], "default": "plain", "description": "details: only shown to somebody who chose Details. Needs a default or generate." },
         "later": { "enum": ["restart", "first-start"], "description": "restart: can be changed, the app starts again. first-start: only read the first time; a later change does nothing, so the portal does not offer one." },
         "share": { "type": "boolean", "description": "Other apps in the project can use this secret, without anybody seeing it" },
+        "show": { "type": "boolean", "description": "Somebody needs this secret themselves, to sign in or to fill in on a device. The wizard shows it before the app is made, because nobody can read it back" },
         "default": { "type": "string", "maxLength": 200 },
         "pattern": { "type": "string" },
         "generate": { "type": "integer", "minimum": 24, "maximum": 64, "description": "Length of the made-up value: letters and digits only" },
@@ -85,7 +88,7 @@
         }
       },
       "allOf": [
-        { "if": { "properties": { "kind": { "const": "secret" } } }, "then": { "required": ["generate"], "not": { "anyOf": [{ "required": ["default"] }, { "required": ["options"] }] } }, "else": { "not": { "anyOf": [{ "required": ["generate"] }, { "required": ["share"] }] } } },
+        { "if": { "properties": { "kind": { "const": "secret" } } }, "then": { "required": ["generate"], "not": { "anyOf": [{ "required": ["default"] }, { "required": ["options"] }] } }, "else": { "not": { "anyOf": [{ "required": ["generate"] }, { "required": ["share"] }, { "required": ["show"] }] } } },
         { "if": { "properties": { "kind": { "const": "choice" } } }, "then": { "required": ["options", "default"] }, "else": { "not": { "required": ["options"] } } },
         { "if": { "properties": { "kind": { "const": "text" } } }, "then": { "required": ["pattern"] } }
       ]

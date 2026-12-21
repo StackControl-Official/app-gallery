@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=../../schema/app.schema.json
+format: 2
+name: Gitea
+category: code
+also: [git, github, gitlab, forgejo, repository, code]
+text: { en: Your own place for code and projects with Git, nl: Je eigen plek voor code en projecten met Git }
+licence: MIT
+source: https://about.gitea.com
+services:
+  web:
+    memory: 512
+    reach: internet
+    keep: { data: 20, config: 1 }
+    check: { http: 3000, path: /api/healthz }
+setup:
+  - id: ADMIN_USER
+    kind: text
+    default: owner
+    pattern: "^[a-z][a-z0-9]{2,30}$"
+    later: first-start
+    label: { en: Your user name, nl: Je gebruikersnaam }
+    help: { en: "Small letters and digits, at least 3. Not admin: Gitea keeps that name for itself.", nl: "Kleine letters en cijfers, minstens 3. Niet admin: die naam houdt Gitea voor zichzelf." }
+  - id: ADMIN_PASSWORD
+    kind: secret
+    generate: 24
+    show: true
+    later: first-start
+    label: { en: Your password, nl: Je wachtwoord }
+    help: { en: "You sign in with it, and Git asks for it.", nl: "Hiermee meld je je aan, en Git vraagt erom." }
+  - id: CLOSED
+    kind: choice
+    default: "true"
+    later: restart
+    label: { en: Who can make an account, nl: Wie een account kan maken }
+    options:
+      - value: "true"
+        label: { en: Only you make accounts, nl: Alleen jij maakt accounts }
+      - value: "false"
+        label: { en: Everybody who can open it, nl: Iedereen die het kan openen }
+  - id: SECRET_KEY
+    kind: secret
+    generate: 64
+    level: details
+    later: first-start
+    label: { en: Key for what Gitea keeps encrypted, nl: Sleutel voor wat Gitea versleuteld bewaart }
+after:
+  - en: Open Gitea and sign in with the user name and password you chose.
+    nl: Open Gitea en meld je aan met de gebruikersnaam en het wachtwoord die je koos.
+    open: web
+  - en: Make accounts for the others of your team under Site Administration.
+    nl: Maak accounts voor de anderen van je team bij Site-administratie.

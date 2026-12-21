@@ -1,0 +1,13 @@
+services:
+  lab:
+    image: quay.io/jupyter/minimal-notebook:lab-4.7.0@sha256:b2eb0907ff6c18a3b15fa5f64c57afe1004bee43ac92d4ba2822c170ef55659d
+    environment:
+      JUPYTER_TOKEN: ${LAB_PASSWORD}
+      # Packages somebody installs go into the kept folder, so they are still there with a new version.
+      PIP_USER: "1"
+      PYTHONUSERBASE: /home/jovyan/work/.python
+    command: [start-notebook.py, --ServerApp.root_dir=/home/jovyan/work]
+    volumes:
+      - work:/home/jovyan/work
+volumes:
+  work:

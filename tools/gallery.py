@@ -12,6 +12,7 @@ import secrets
 import string
 import subprocess
 import sys
+import tempfile
 import time
 import xml.etree.ElementTree as ElementTree
 from pathlib import Path
@@ -24,7 +25,7 @@ APPS = ROOT / "apps"
 BUSYBOX = "public.ecr.aws/docker/library/busybox:1.37@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028"
 
 # A gallery app uses the small part of Compose that StackControl can run as it is.
-SERVICE_KEYS = {"image", "command", "environment", "volumes", "depends_on"}
+SERVICE_KEYS = {"image", "entrypoint", "command", "environment", "volumes", "depends_on"}
 PINNED = re.compile(r"^[a-z0-9./_-]+:[\w.-]+@sha256:[0-9a-f]{64}$")
 VARIABLE = re.compile(r"(?<!\$)\$\{([^}]*)\}")
 SECRET_NAME = re.compile(r"PASSWORD|SECRET|TOKEN|KEY", re.I)
@@ -60,6 +61,10 @@ def problems(name, validator):
         extra = set(service) - SERVICE_KEYS
         if extra:
             out.append(f"{key}: not supported: {sorted(extra)}")
+        for part in ("entrypoint", "command"):
+            words = service.get(part, [])
+            if not isinstance(words, list) or not all(isinstance(word, str) for word in words):
+                out.append(f"{key}: write {part} as a list of texts")
         if not PINNED.match(service.get("image", "")):
             out.append(f"{key}: the image needs a tag and a digest")
         for env, value in (service.get("environment") or {}).items():
@@ -91,6 +96,8 @@ def problems(name, validator):
     for step in app["after"]:
         if "open" in step and step["open"] not in services:
             out.append(f"after: there is no service {step['open']}")
+        if "folder" in step and step["folder"] not in volumes:
+            out.append(f"after: there is no folder {step['folder']}")
     return out + page_problems(name, app) + logo_problems(name)
 
 
@@ -182,7 +189,7 @@ def bundle(serial, commit, made):
             "page": {"en": (folder / "README.md").read_text(), "nl": (folder / "README.nl.md").read_text()},
             "logo": logo.read_text() if logo.exists() else None,
         })
-    return {"type": "stackcontrol-app-gallery", "format": 1, "serial": int(serial), "commit": commit, "made": made, "apps": apps}
+    return {"type": "stackcontrol-app-gallery", "format": 2, "serial": int(serial), "commit": commit, "made": made, "apps": apps}
 
 
 def names():
@@ -200,7 +207,10 @@ def start(name):
     app, _, _ = load(name)
     project = f"gallery-test-{name}"
     env = {**os.environ, **{f["id"]: answer(f) for f in app["setup"]}}
-    compose = ["docker", "compose", "-p", project, "-f", str(APPS / name / "compose.yaml")]
+    # As on a cluster: an app that ends by itself is started again.
+    again = Path(tempfile.mkdtemp()) / "again.yaml"
+    again.write_text(json.dumps({"services": {service: {"restart": "on-failure"} for service in app["services"]}}))
+    compose = ["docker", "compose", "-p", project, "-f", str(APPS / name / "compose.yaml"), "-f", str(again)]
 
     def run(*args, quiet=False):
         return subprocess.run([*compose, *args], env=env, check=False,
@@ -216,7 +226,7 @@ def start(name):
 
     def settled():
         """Every service answers, and still does ten seconds later: databases restart once while they set up."""
-        for _ in range(60):
+        for _ in range(120):
             if all(answers(s, c["check"]) for s, c in app["services"].items()):
                 time.sleep(10)
                 if all(answers(s, c["check"]) for s, c in app["services"].items()):

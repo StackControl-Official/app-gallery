@@ -1,0 +1,31 @@
+services:
+  editor:
+    image: nodered/node-red:5.0.12@sha256:00fffe22270e5d7428240f1ba249dcb5ef7559e2744ffe0878d6d5eb94d032c8
+    environment:
+      EDITOR_USER: ${EDITOR_USER}
+      EDITOR_PASSWORD: ${EDITOR_PASSWORD}
+    # Node-RED has no login of its own accord. The settings are its usual ones with a login added, outside the kept
+    # folder, so a new password works after a restart. The password itself stays out of the file.
+    entrypoint:
+      - bash
+      - -c
+      - |
+        cat > /tmp/settings.js <<'END'
+        const at = '/usr/src/node-red/node_modules/';
+        const { EDITOR_USER, EDITOR_PASSWORD } = process.env;
+        // What a flow can read of the environment does not have them.
+        delete process.env.EDITOR_USER;
+        delete process.env.EDITOR_PASSWORD;
+        module.exports = {
+          ...require(at + 'node-red/settings.js'),
+          adminAuth: {
+            type: 'credentials',
+            users: [{ username: EDITOR_USER, password: require(at + 'bcryptjs').hashSync(EDITOR_PASSWORD, 10), permissions: '*' }]
+          }
+        };
+        END
+        exec ./entrypoint.sh --settings /tmp/settings.js
+    volumes:
+      - data:/data
+volumes:
+  data:

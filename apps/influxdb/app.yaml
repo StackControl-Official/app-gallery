@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../schema/app.schema.json
+format: 2
+name: InfluxDB
+category: iot
+also: [influx, time series, measurements, sensor, iot, database]
+text: { en: Database for measurements over time, nl: Database voor metingen in de tijd }
+licence: MIT
+source: https://www.influxdata.com
+services:
+  db:
+    memory: 1024
+    reach: project
+    keep: { data: 20, config: 1 }
+    check: { http: 8086, path: /health }
+setup:
+  - id: DB_USER
+    kind: text
+    default: admin
+    pattern: "^[A-Za-z0-9][A-Za-z0-9_-]{0,30}$"
+    later: first-start
+    level: details
+    label: { en: User name, nl: Gebruikersnaam }
+  - id: DB_PASSWORD
+    kind: secret
+    generate: 24
+    show: true
+    later: first-start
+    label: { en: Password, nl: Wachtwoord }
+    help: { en: "You sign in to its web page with it. At most 72 characters.", nl: "Hiermee meld je je aan op de webpagina. Hooguit 72 tekens." }
+  - id: DB_TOKEN
+    kind: secret
+    generate: 48
+    show: true
+    share: true
+    later: first-start
+    label: { en: Token for programs, nl: Token voor programma's }
+    help: { en: "Node-RED, Grafana and your own programs use it instead of a password.", nl: "Node-RED, Grafana en je eigen programma's gebruiken dit in plaats van een wachtwoord." }
+  - id: DB_ORG
+    kind: text
+    default: school
+    pattern: "^[A-Za-z0-9][A-Za-z0-9_-]{0,30}$"
+    later: first-start
+    level: details
+    label: { en: Name of the organization, nl: Naam van de organisatie }
+  - id: DB_BUCKET
+    kind: text
+    default: measurements
+    pattern: "^[A-Za-z0-9][A-Za-z0-9_-]{0,30}$"
+    later: first-start
+    level: details
+    label: { en: Name of the first bucket, nl: Naam van de eerste bucket }
+    help: { en: "A bucket is where measurements are kept.", nl: "In een bucket worden metingen bewaard." }
+after:
+  - en: In another app, use http://, this address and port 8086, with the token you chose.
+    nl: Gebruik in een andere app http://, dit adres en poort 8086, met het token dat je koos.
