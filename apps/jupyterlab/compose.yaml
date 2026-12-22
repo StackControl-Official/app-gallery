@@ -1,6 +1,6 @@
 services:
   lab:
-    image: quay.io/jupyter/minimal-notebook:lab-4.7.0@sha256:b2eb0907ff6c18a3b15fa5f64c57afe1004bee43ac92d4ba2822c170ef55659d
+    image: quay.io/jupyter/minimal-notebook:lab-4.7.0@sha256:58dcd752c50a80e07ba8cb40776062dd78d83ed18f35199203e3db17e5f09f67
     environment:
       JUPYTER_TOKEN: ${LAB_PASSWORD}
       # Packages somebody installs go into the kept folder, so they are still there with a new version.
