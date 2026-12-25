@@ -1,7 +1,7 @@
 services:
   web:
     # Apache's own image has no PHP, and PHP's own has no database drivers. This one has both, and does not run as root.
-    image: serversideup/php:8.6.1-fpm-apache@sha256:f832e059a75638734c5b151f47ff49bad44ec3a9b3ad03cdf1a3d6477f31b761
+    image: serversideup/php:8.6.1-fpm-apache@sha256:0a370ed835b603d4893ac288e8040f6a6239dc5613b251c0433d5864bffbae6f
     environment:
       APACHE_DOCUMENT_ROOT: /var/www/html
       PHP_DISPLAY_ERRORS: ${SHOW_ERRORS}
